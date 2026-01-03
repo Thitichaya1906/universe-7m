@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celestial Love: P ' Ta</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Kanit:wght@300&display=swap');
+        
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Orbitron', sans-serif; }
+        canvas { display: block; position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+        
+        #youtube-player { position: absolute; top: -500px; left: -500px; opacity: 0; pointer-events: none; }
+
+        /* Page 1: Initial */
+        #page1 { position: absolute; width: 100%; height: 100%; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+        #initial-text { color: #fff; text-align: center; font-size: 1.8rem; font-weight: 700; text-shadow: 0 0 20px #00f3ff; opacity: 0; transform: scale(0.9); transition: all 2s ease; }
+        #initial-text.active { opacity: 1; transform: scale(1); }
+        .tap-hint { position: absolute; bottom: 50px; color: #555; font-size: 12px; letter-spacing: 2px; animation: pulse 2s infinite; }
+
+        /* Page 2: Passcode */
+        #page2 { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 20; background: rgba(0,0,0,0.8); }
+        .pass-container { border: 2px solid rgba(255, 255, 255, 0.8); box-shadow: 0 0 25px rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.05); padding: 40px; border-radius: 25px; text-align: center; backdrop-filter: blur(10px); }
+        .pass-title { color: #2ecc71; font-size: 24px; text-shadow: 0 0 15px #2ecc71; margin-bottom: 5px; }
+        .pass-hint { font-family: 'Kanit'; color: #2ecc71; font-size: 14px; margin-bottom: 30px; opacity: 0.9; }
+        .digit-box { width: 40px; height: 55px; border: 1px solid rgba(255,255,255,0.5); border-radius: 10px; background: none; color: #00d2ff; font-size: 24px; font-family: 'Orbitron'; text-align: center; text-shadow: 0 0 12px #00d2ff; outline: none; margin: 0 4px; }
+        .btn-submit { margin-top: 30px; padding: 10px 45px; border-radius: 35px; border: 2px solid #2ecc71; background: none; color: #2ecc71; cursor: pointer; font-family: 'Kanit'; font-size: 18px; }
+
+        /* Page 3: Letter */
+        #page3 { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 30; background: radial-gradient(circle at center, #001f3f 0%, #000 85%); }
+        .letter-box { width: 80%; max-width: 500px; padding: 30px; border: 1px solid rgba(0, 243, 255, 0.2); border-radius: 20px; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(15px); }
+        .typing-text { font-family: 'Kanit'; color: #fff; font-size: 17px; line-height: 1.6; white-space: pre-wrap; }
+        #btn-open-capsule { margin-top: 20px; padding: 8px 20px; border: 1px solid #00f3ff; background: none; color: #00f3ff; cursor: pointer; display: none; font-family: 'Orbitron'; font-size: 11px; border-radius: 50px; animation: pulse 2s infinite; }
+
+        /* Page 4: Time Capsule */
+        #page4 { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 40; background: radial-gradient(circle at center, #001f3f 0%, #000 90%); }
+        .capsule-core { width: 80px; height: 80px; background: radial-gradient(circle, #fff, #00f3ff); border-radius: 50%; box-shadow: 0 0 40px #00f3ff; animation: orbitCore 10s linear infinite; }
+        .memory-star { position: absolute; padding: 8px 15px; background: rgba(255,255,255,0.1); border: 1px solid #00f3ff; border-radius: 20px; color: #fff; font-size: 11px; cursor: pointer; transition: 0.3s; backdrop-filter: blur(5px); text-shadow: 0 0 5px #00f3ff; }
+        #memory-display { position: absolute; bottom: 10%; width: 85%; max-width: 450px; color: #fff; text-align: center; font-family: 'Kanit'; font-size: 15px; min-height: 80px; transition: opacity 0.5s; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 15px; }
+
+        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+        @keyframes orbitCore { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    </style>
+</head>
+<body onclick="startExperience()">
+
+    <div id="youtube-player"></div>
+
+    <div id="page1">
+        <div id="initial-text">AFTER THE SUPERNOVA,<br>ONLY LOVE REMAINS.</div>
+        <div class="tap-hint">TAP ANYWHERE TO BEGIN</div>
+    </div>
+
+    <div id="page2">
+        <div class="pass-container">
+            <div class="pass-title">กรอกรหัสผ่าน</div>
+            <div class="pass-hint">คำใบ้คือ วันครบรอบ</div>
+            <div class="input-group">
+                <input type="text" class="digit-box" maxlength="1" inputmode="numeric">
+                <input type="text" class="digit-box" maxlength="1" inputmode="numeric">
+                <input type="text" class="digit-box" maxlength="1" inputmode="numeric">
+                <input type="text" class="digit-box" maxlength="1" inputmode="numeric">
+                <input type="text" class="digit-box" maxlength="1" inputmode="numeric">
+                <input type="text" class="digit-box" maxlength="1" inputmode="numeric">
+            </div>
+            <button class="btn-submit" onclick="checkPass()">ยืนยัน</button>
+        </div>
+    </div>
+
+    <div id="page3">
+        <div class="letter-box">
+            <div id="typed-content" class="typing-text"></div>
+            <center><button id="btn-open-capsule" onclick="goToPage4()">OPEN TIME CAPSULE</button></center>
+        </div>
+    </div>
+
+    <div id="page4">
+        <div id="memory-display">SELECT A STAR TO EXPLORE OUR MEMORIES</div>
+        <div class="capsule-core"></div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        let player, videoStarted = false, pageState = 1;
+        const loveLetter = `sa wat d 7 months with P ' Ta\n\nเจ่ดเดือนแบ้ว งงเนี่ย งงเนี่ย ทะไมไว\n\nNong Tang rak P ' Ta <3\nโค้ดนี้เห็นเรียบ ๆ แบบนี้หนูศึกษานานมากเลยหละ ปัญหาเยอะมากกก หนูไม่ได้เก่งด้านนี้หรอก แค่อยากพยายามทำอะไรซักอย่างที่ไม่ถนัดให้มันได้ แบ้วก่ที่อยากทำเลยคือเห็นคนทำกันเยอะคือเขียนโค้ดให้แฟน คนอื่นอาจจะซื้อโค้ดจากร้านมา แต่หนุอยากเขียนเอง อยากครีเอท ศึกษาทั้งรูปแบบการออกแบบ รูปแบบการเขียนโค้ดเอง หนูตั้งใจเขียนเว็บนี้ให้แฟนมาก ๆ น้ะ อาจจะม่ดีมาก หนูไม่ได้เก่งอะไรขนาดนั้น T T แต่ตั้งใจทำให้นะ ขอให้เจ็ดเดือนนี้เรายังระกกันดี อยุ่กันนาน ๆ ไม่ชอบอะไรก่บอกกันน้ะ ถ้างี่เง่า งอแงอยุ่บ่อย ๆ ขอโทษนะคะ จะพยายามลดลงนะ รักแฟนน้ะ\n\n19.06.68⭐`;
+
+        const memories = [
+            { label: "First met", text: "ยังจำวันแรกได้อยุ่เบย เค้าไม่ได้ชอบพี่แต่ว่าก่เห้นว่าเออ ก่ใจดี เด้กรักเรยมั้ยคนนิ้ หนุยังจำได้เบย หนุเหมือนอินโทรเวิ้ดที่มีเอ้กโทรเวิ้ดรุมล้อน คุยกับเด่กม่เก่งเบย" },
+            { label: "One song", text: "อันนี้จำได้หนูลง วันซอง รีวิว วันซองมีสตอรี่กับเดม แฟนกดเดมหนุเลยส่งให้ก่อน ช่วงนั้นอิน 9 นาฬิกา แล้วก่นึก ๆ ได้ เลยส่งให้ 👉🏻👈🏻 รุ้งี้ส่งเพลงจีบดีกว่า" },
+            { label: "First message", text: "ที่ไม่ใช่วันซองน่ะนะ หนูเห้นสตอรี่แฟนพอดี คนอะไรไม่ค่อยลงอะไรเท่าไหร่ แต่พอลงแล้วฟีด ปกติมันจะขึ้นมาแรก ๆ ต้องเป้นคนที่เราส่องบ่อย แต่หนุไม่ค่อยส่องแฟนน้ะ ไม่รุ้เลยว่าใครเลยไปส่องก่อ๋อ เบยลองเล่น NGL ดู ก่ถามถามว่าเอาามีใครอ้ะป่าว👀 เห้นตอบอยุ่ว่าไม่มี ก่ไม่ได้อะไร ไปเห้นโน้ตพอดีเลยกดใจไป ก่ไม่คิดว่าจะกดกลับเลยทักไปเลย ใจสั่งมา ไอ่บ้า ไม่เคยทักหาใครก่อน><" },
+            { label: "First day", text: "จีบแฟนวันแรกจำไรม่ค่อยได้ แต่หนุส่งเพลงจีบ เป้นไงเก่ามะ จีบใครม่เป้นหรอกน้ะ ไม่เคยจีบใคร มีแต่โดนจีบ😏😏😏😏 35255252525 อิโมจิเบียวจัุงไอ่ตาง นั่นแหละไม่เคยจีบใครจีบไม่เป้นเลยเออส่งเพลงจีบแบ้วกัน จิงจิงหนุพูดเก่งแต่ชวนคุยไม่เก่ง แต่กับแฟนหนุพยายามชวนคุยมาก ขอบคุณที่เปิดใจน้ะ ดีใจที่แฟนถามกลับเพราะถ้าไม่ถามกลับไอ่ตางคงจะไปสมัครเป้นพิธีกรนัมเบ้อวัน ระกน้ะ" }
+        ];
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0', width: '0', videoId: 'kdgRgJ478OY',
+                playerVars: { 'autoplay': 0, 'controls': 0, 'modestbranding': 1 }
+            });
+        }
+        const tag = document.createElement('script'); tag.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
+
+        const canvas = document.getElementById('canvas'); const ctx = canvas.getContext('2d');
+        let backgroundStars = [];
+        function initStars() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            backgroundStars = [];
+            for(let i=0; i<250; i++) backgroundStars.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, size: Math.random()*1.8, op: Math.random() });
+        }
+        function animate() {
+            ctx.fillStyle = '#000'; ctx.fillRect(0,0,canvas.width,canvas.height);
+            backgroundStars.forEach(s => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(Math.sin(Date.now()*0.001 + s.op*10))})`;
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        function startExperience() {
+            if (pageState === 1) {
+                const text = document.getElementById('initial-text');
+                if (!videoStarted) {
+                    text.classList.add('active'); if (player && player.playVideo) player.playVideo();
+                    videoStarted = true; document.querySelector('.tap-hint').innerText = "TAP AGAIN TO CONTINUE";
+                } else goToPage2();
+            }
+        }
+
+        function goToPage2() { pageState = 2; document.getElementById('page1').style.display = 'none'; document.getElementById('page2').style.display = 'flex'; }
+
+        const inputs = document.querySelectorAll('.digit-box');
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', () => { if (input.value && index < 5) inputs[index+1].focus(); });
+            input.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !input.value && index > 0) inputs[index-1].focus(); });
+        });
+
+        function checkPass() {
+            let entered = ""; inputs.forEach(i => entered += i.value);
+            if (entered === "190668") startFinalPage();
+            else {
+                document.querySelector('.pass-container').style.animation = "shake 0.4s";
+                setTimeout(() => document.querySelector('.pass-container').style.animation = "", 400);
+                inputs.forEach(i => i.value = ""); inputs[0].focus();
+            }
+        }
+
+        function startFinalPage() {
+            pageState = 3; document.getElementById('page2').style.display = 'none'; document.getElementById('page3').style.display = 'flex';
+            let i = 0;
+            function typeWriter() {
+                if (i < loveLetter.length) {
+                    document.getElementById('typed-content').innerHTML += loveLetter.charAt(i);
+                    i++; setTimeout(typeWriter, 85);
+                } else document.getElementById('btn-open-capsule').style.display = 'block';
+            }
+            typeWriter();
+        }
+
+        function goToPage4() {
+            document.getElementById('page3').style.display = 'none'; document.getElementById('page4').style.display = 'flex';
+            memories.forEach((m, idx) => {
+                const star = document.createElement('div'); star.className = 'memory-star'; star.innerText = m.label;
+                const angle = (idx / memories.length) * Math.PI * 2;
+                const dist = window.innerWidth < 500 ? 110 : 150;
+                star.style.left = `calc(50% + ${Math.cos(angle)*dist}px - 40px)`;
+                star.style.top = `calc(50% + ${Math.sin(angle)*dist}px - 20px)`;
+                star.onclick = (e) => {
+                    e.stopPropagation(); const display = document.getElementById('memory-display');
+                    display.style.opacity = 0; setTimeout(() => { display.innerText = m.text; display.style.opacity = 1; }, 300);
+                };
+                document.getElementById('page4').appendChild(star);
+            });
+        }
+
+        window.addEventListener('resize', initStars); initStars(); animate();
+    </script>
+</body>
+</html>
